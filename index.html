@@ -1,0 +1,397 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Pop-Up Book Digital Tata Surya</title>
+<meta name="claude:search" content="Buku pop-up digital interaktif tentang Tata Surya untuk IPAS kelas 6 SD fase C. Tiga video animasi dimainkan satu per satu dengan tombol panah kiri dan kanan, dari sampul depan, halaman 1, halaman 2, sampai sampul belakang. Tampilan malam angkasa ungu pastel dengan tombol bulat 3D.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800&display=swap">
+<style>
+  /* Layout: buku 16:9 di tengah, tombol bulat di kiri dan kanan buku; di layar sempit tombol turun ke bawah buku. */
+  :root {
+    --night: #1b1240;
+    --night-2: #2c1d63;
+    --lilac: #b9a0f5;
+    --lilac-deep: #8b6cdc;
+    --paper: #fff7e8;
+    --star: #ffd45e;
+    --font-display: "Fredoka", "Trebuchet MS", system-ui, sans-serif;
+    --font-body: "Nunito", system-ui, -apple-system, "Segoe UI", sans-serif;
+    color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; }
+  body {
+    margin: 0;
+    background: radial-gradient(1200px 700px at 50% 35%, var(--night-2), var(--night) 70%);
+    color: var(--paper);
+    font-family: var(--font-body);
+    padding-left: max(16px, env(safe-area-inset-left, 0px));
+    padding-right: max(16px, env(safe-area-inset-right, 0px));
+    padding-block: 12px;
+    overflow-x: hidden;
+  }
+  .stars {
+    position: fixed; inset: 0; pointer-events: none; z-index: 0;
+    background-image:
+      radial-gradient(2px 2px at 12% 18%, #fff8, transparent 60%),
+      radial-gradient(1.5px 1.5px at 78% 12%, #fffa, transparent 60%),
+      radial-gradient(2px 2px at 88% 70%, #fff7, transparent 60%),
+      radial-gradient(1.5px 1.5px at 6% 78%, #fff9, transparent 60%),
+      radial-gradient(2px 2px at 45% 92%, #fff6, transparent 60%),
+      radial-gradient(1.5px 1.5px at 60% 6%, #fff8, transparent 60%),
+      radial-gradient(1.5px 1.5px at 30% 55%, #fff4, transparent 60%);
+  }
+  .app {
+    position: relative; z-index: 1;
+    height: 100%;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: 10px;
+    max-width: 1500px; margin: 0 auto;
+  }
+  header.top {
+    width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  }
+  .brand { min-width: 0; }
+  .brand h1 {
+    margin: 0; font-family: var(--font-display); font-weight: 700;
+    font-size: clamp(1.05rem, 2.2vw, 1.6rem); letter-spacing: .01em; text-wrap: balance;
+    color: var(--star);
+  }
+  .brand p {
+    margin: 2px 0 0; font-size: clamp(.72rem, 1.3vw, .9rem); font-weight: 700;
+    letter-spacing: .08em; text-transform: uppercase; color: var(--lilac);
+  }
+  .sound {
+    flex: none; display: inline-flex; align-items: center; gap: 8px;
+    font: 800 .85rem var(--font-body); color: var(--paper);
+    background: #ffffff14; border: 1.5px solid #ffffff30; border-radius: 999px;
+    padding: 8px 14px; cursor: pointer; transition: background .2s, transform .15s;
+  }
+  .sound:hover { background: #ffffff26; }
+  .sound:active { transform: scale(.96); }
+  .sound svg { width: 18px; height: 18px; }
+
+  /* Reader: [prev] [stage] [next] */
+  .reader {
+    width: 100%;
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-template-areas: "prev stage next";
+    align-items: center; column-gap: clamp(10px, 2vw, 28px);
+  }
+  .stage-wrap { grid-area: stage; display: flex; justify-content: center; min-width: 0; }
+  .stage {
+    position: relative;
+    width: min(100%, calc((100dvh - var(--chrome, 170px)) * 16 / 9));
+    aspect-ratio: 16 / 9;
+    border-radius: clamp(10px, 1.6vw, 22px);
+    overflow: hidden;
+    background: #000;
+    box-shadow: 0 30px 60px -20px #000c, 0 0 0 3px #ffffff1c, 0 0 70px -10px #8b6cdc88;
+  }
+  .stage video {
+    position: absolute; inset: 0; width: 100%; height: 100%;
+    object-fit: contain; background: #000;
+    opacity: 0; z-index: 0; pointer-events: none;
+  }
+  .stage video.on { opacity: 1; z-index: 2; }
+  .stage video.under { opacity: 1; z-index: 1; }
+  .stage .err {
+    position: absolute; inset: 0; z-index: 5; display: grid; place-items: center; padding: 20px;
+    text-align: center; background: #1b1240e6; font-weight: 800;
+  }
+
+  /* Tombol bulat 3D ungu pastel */
+  .nav {
+    position: relative;
+    width: clamp(52px, 6.4vw, 84px); aspect-ratio: 1; border-radius: 50%;
+    border: 0; padding: 0; cursor: pointer; color: #fff;
+    background: radial-gradient(circle at 32% 26%, #e3d6ff 0%, var(--lilac) 38%, var(--lilac-deep) 100%);
+    box-shadow:
+      0 8px 0 #5d43a8,
+      0 14px 22px -4px #0009,
+      inset 0 3px 5px #ffffffaa,
+      inset 0 -6px 10px #5d43a866;
+    transition: transform .18s cubic-bezier(.3,1.5,.5,1), box-shadow .18s, filter .2s;
+    -webkit-tap-highlight-color: transparent;
+    display: grid; place-items: center;
+  }
+  .nav svg { width: 48%; height: 48%; filter: drop-shadow(0 2px 2px #5d43a899); }
+  .nav.prev { grid-area: prev; }
+  .nav.next { grid-area: next; }
+  .nav:hover:not(:disabled) { transform: translateY(-3px) scale(1.06); filter: brightness(1.06); }
+  .nav:active:not(:disabled), .nav.pop {
+    transform: translateY(6px) scale(.95);
+    box-shadow: 0 2px 0 #5d43a8, 0 6px 10px -4px #0009, inset 0 3px 5px #ffffffaa, inset 0 -4px 8px #5d43a866;
+  }
+  .nav:focus-visible, .sound:focus-visible { outline: 3px solid var(--star); outline-offset: 4px; }
+  .nav:disabled { cursor: not-allowed; filter: grayscale(.85) brightness(.7); opacity: .45; transform: translateY(4px); box-shadow: 0 3px 0 #3d2d70, inset 0 2px 4px #ffffff55; }
+  .nav .ring {
+    position: absolute; inset: 0; border-radius: 50%; pointer-events: none;
+    border: 3px solid #fff; opacity: 0;
+  }
+  .nav.pop .ring { animation: ring .55s ease-out; }
+  @keyframes ring { from { opacity: .9; transform: scale(1); } to { opacity: 0; transform: scale(1.7); } }
+  .nav.hint:not(:disabled) { animation: nudge 1.6s ease-in-out infinite; }
+  @keyframes nudge {
+    0%, 100% { transform: translateX(0); }
+    50% { transform: translateX(6px); }
+  }
+  .nav.prev.hint:not(:disabled) { animation-name: nudgeL; }
+  @keyframes nudgeL { 0%, 100% { transform: translateX(0); } 50% { transform: translateX(-6px); } }
+
+  /* Indikator halaman */
+  .meta { display: flex; flex-direction: column; align-items: center; gap: 8px; min-height: 0; width: 100%; }
+  .steps { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+  .steps li {
+    font: 700 clamp(.74rem, 1.3vw, .92rem) var(--font-body);
+    padding: 7px 14px; border-radius: 999px;
+    background: #ffffff12; border: 1.5px solid #ffffff26; color: #d9ccff;
+    transition: background .3s, color .3s, transform .3s, border-color .3s;
+  }
+  .steps li[aria-current="step"] {
+    background: var(--star); color: #3b2406; border-color: var(--star);
+    transform: translateY(-2px); box-shadow: 0 6px 14px -6px #ffd45ecc;
+  }
+  .steps li.done { color: #fff; border-color: var(--lilac); }
+  .hint-text { margin: 0; min-height: 1.3em; font-weight: 700; font-size: clamp(.78rem, 1.4vw, .95rem); color: var(--lilac); text-align: center; }
+
+  @media (max-width: 720px) {
+    .reader {
+      grid-template-columns: 1fr 1fr;
+      grid-template-areas: "stage stage" "prev next";
+      row-gap: 18px;
+    }
+    .nav.prev { justify-self: start; margin-left: 6px; }
+    .nav.next { justify-self: end; margin-right: 6px; }
+    .nav { width: 62px; }
+    .steps li { padding: 6px 10px; }
+    .steps li:not([aria-current="step"]) { font-size: 0; padding: 6px; width: 12px; height: 12px; border-radius: 50%; }
+    .steps li[aria-current="step"] { font-size: .85rem; }
+    .steps { align-items: center; }
+    .sound span { display: none; }
+    .sound { padding: 9px; }
+    .stage { width: 100%; }
+  }
+  @media (max-height: 520px) and (min-width: 721px) {
+    header.top .brand p { display: none; }
+    .app { gap: 6px; }
+    .hint-text { display: none; }
+    .stage { --chrome: 120px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .nav, .steps li { transition: none; }
+    .nav.hint:not(:disabled) { animation: none; }
+    .nav.pop .ring { animation: none; }
+  }
+</style>
+
+<div class="stars" aria-hidden="true"></div>
+<div class="app">
+  <header class="top">
+    <div class="brand">
+      <h1>Pop-Up Book Digital: Tata Surya</h1>
+      <p>IPAS &middot; Kelas 6 SD &middot; Fase C</p>
+    </div>
+    <button class="sound" id="sound" type="button" aria-pressed="false" aria-label="Matikan suara">
+      <svg id="soundIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7"/><path d="M19 6a8.5 8.5 0 0 1 0 12"/></svg>
+      <span id="soundLabel">Suara hidup</span>
+    </button>
+  </header>
+
+  <main class="reader" aria-label="Buku pop-up Tata Surya">
+    <button class="nav prev" id="prev" type="button" aria-label="Kembali ke video sebelumnya" disabled>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+      <span class="ring"></span>
+    </button>
+
+    <div class="stage-wrap">
+      <div class="stage" id="stage">
+        <video id="v0" src="video/VD_TATA_SURYA_1_81c02eba.mp4" poster="poster1.jpg" preload="auto" playsinline disablepictureinpicture disableremoteplayback controlslist="nodownload noplaybackrate nofullscreen" aria-label="Sampul depan membuka menjadi halaman pertama"></video>
+        <video id="v1" src="video/VD_TATA_SURYA_2_7c3350c6.mp4" poster="poster2.jpg" preload="auto" playsinline disablepictureinpicture disableremoteplayback controlslist="nodownload noplaybackrate nofullscreen" aria-label="Halaman pertama membalik menjadi halaman kedua"></video>
+        <video id="v2" src="video/VD_TATA_SURYA_3_b6e274f2.mp4" poster="poster3.jpg" preload="auto" playsinline disablepictureinpicture disableremoteplayback controlslist="nodownload noplaybackrate nofullscreen" aria-label="Halaman terakhir menutup menjadi sampul belakang"></video>
+      </div>
+    </div>
+
+    <button class="nav next hint" id="next" type="button" aria-label="Lanjut ke video berikutnya">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+      <span class="ring"></span>
+    </button>
+  </main>
+
+  <div class="meta">
+    <ol class="steps" id="steps" aria-label="Posisi halaman">
+      <li data-step="0">Sampul Depan</li>
+      <li data-step="1">Halaman 1</li>
+      <li data-step="2">Halaman 2</li>
+      <li data-step="3">Sampul Belakang</li>
+    </ol>
+    <p class="hint-text" id="hint" aria-live="polite"></p>
+  </div>
+</div>
+
+<script>
+(function () {
+  var vids = [document.getElementById('v0'), document.getElementById('v1'), document.getElementById('v2')];
+  var prevBtn = document.getElementById('prev');
+  var nextBtn = document.getElementById('next');
+  var stepsEl = document.getElementById('steps');
+  var hintEl = document.getElementById('hint');
+  var stage = document.getElementById('stage');
+  var soundBtn = document.getElementById('sound');
+
+  var HINTS = [
+    'Tekan panah kanan untuk membuka buku.',
+    'Tekan panah kanan untuk membalik ke halaman 2.',
+    'Tekan panah kanan untuk menutup buku.',
+    'Buku sudah tertutup. Tekan panah kiri untuk membaca lagi.'
+  ];
+
+  // target: halaman yang sedang ditampilkan atau yang akan dicapai setelah video selesai (0..3)
+  var target = 0;
+  var playing = false;
+  var token = 0;        // menandai permintaan terbaru agar callback lama diabaikan
+  var activeIdx = 0;    // video yang tampil di layar
+  var muted = false;
+
+  function stopAll(except) {
+    for (var i = 0; i < vids.length; i++) {
+      if (i !== except) { try { vids[i].pause(); } catch (e) {} }
+    }
+  }
+
+  function show(idx) {
+    for (var i = 0; i < vids.length; i++) {
+      vids[i].classList.toggle('on', i === idx);
+      vids[i].classList.remove('under');
+    }
+    activeIdx = idx;
+  }
+
+  function updateUI() {
+    prevBtn.disabled = target <= 0;
+    nextBtn.disabled = target >= 3;
+    nextBtn.classList.toggle('hint', target === 0 && !playing);
+    var items = stepsEl.children;
+    for (var i = 0; i < items.length; i++) {
+      if (i === target) items[i].setAttribute('aria-current', 'step');
+      else items[i].removeAttribute('aria-current');
+      items[i].classList.toggle('done', i < target);
+    }
+    hintEl.textContent = playing ? '' : HINTS[target];
+  }
+
+  // Menampilkan sampul depan (frame pertama video 1), tanpa memutar apa pun.
+  function restCover() {
+    token++;
+    stopAll(-1);
+    playing = false;
+    var v = vids[0];
+    try { v.currentTime = 0; } catch (e) {}
+    show(0);
+    target = 0;
+    updateUI();
+  }
+
+  // Memutar video idx dari detik pertama. Hanya dipanggil dari klik pengguna.
+  function playClip(idx, landing) {
+    var my = ++token;
+    var v = vids[idx];
+    var old = activeIdx;
+    stopAll(idx);                   // hentikan video lain sebelum video baru dimulai
+    playing = true;
+    target = landing;
+    updateUI();
+
+    function reveal() {
+      if (my !== token) return;
+      show(idx);
+      for (var i = 0; i < vids.length; i++) if (i !== idx) { try { vids[i].pause(); } catch (e) {} }
+    }
+
+    // video lama tetap terlihat di bawah sampai video baru benar-benar menampilkan frame
+    if (old !== idx) vids[old].classList.add('under');
+    v.onended = function () {
+      if (my !== token) return;
+      playing = false;
+      updateUI();                   // berhenti di frame terakhir, tidak lanjut otomatis
+    };
+    try { v.currentTime = 0; } catch (e) {}
+    v.muted = muted;
+    var p = v.play();
+    var shown = false;
+    function once() { if (!shown) { shown = true; reveal(); } }
+    if (typeof v.requestVideoFrameCallback === 'function') v.requestVideoFrameCallback(once);
+    v.addEventListener('playing', function h() { v.removeEventListener('playing', h); once(); });
+    setTimeout(once, 400);
+    if (p && p.catch) p.catch(function () {
+      if (my !== token) return;
+      playing = false; showError(); updateUI();
+    });
+  }
+
+  function showError() {
+    if (stage.querySelector('.err')) return;
+    var d = document.createElement('div');
+    d.className = 'err';
+    d.textContent = 'Video tidak dapat diputar. Muat ulang halaman dan coba lagi.';
+    stage.appendChild(d);
+  }
+
+  function goNext() {
+    if (target >= 3) return;
+    playClip(target, target + 1);       // target 0 -> video 1, 1 -> video 2, 2 -> video 3
+  }
+
+  function goPrev() {
+    if (target <= 0) return;
+    if (target === 1) { restCover(); return; }   // tidak ada video sebelum video 1
+    playClip(target - 2, target - 1);            // video sebelumnya, dimulai dari awal
+  }
+
+  function pop(btn) {
+    btn.classList.remove('pop');
+    void btn.offsetWidth;
+    btn.classList.add('pop');
+    setTimeout(function () { btn.classList.remove('pop'); }, 260);
+  }
+
+  nextBtn.addEventListener('click', function () { pop(nextBtn); goNext(); });
+  prevBtn.addEventListener('click', function () { pop(prevBtn); goPrev(); });
+
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'ArrowRight' && !nextBtn.disabled) { pop(nextBtn); goNext(); }
+    else if (e.key === 'ArrowLeft' && !prevBtn.disabled) { pop(prevBtn); goPrev(); }
+  });
+
+  soundBtn.addEventListener('click', function () {
+    muted = !muted;
+    vids.forEach(function (v) { v.muted = muted; });
+    soundBtn.setAttribute('aria-pressed', String(muted));
+    soundBtn.setAttribute('aria-label', muted ? 'Nyalakan suara' : 'Matikan suara');
+    document.getElementById('soundLabel').textContent = muted ? 'Suara mati' : 'Suara hidup';
+    document.getElementById('soundIcon').innerHTML = muted
+      ? '<path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M17 9l5 6M22 9l-5 6"/>'
+      : '<path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7"/><path d="M19 6a8.5 8.5 0 0 1 0 12"/>';
+  });
+
+  vids.forEach(function (v) {
+    v.autoplay = false; v.loop = false; v.controls = false;
+    v.addEventListener('error', function () { showError(); });
+  });
+
+  // Ruang untuk judul, indikator, dan petunjuk di bawah/atas buku
+  function measure() {
+    var h = document.querySelector('header.top').offsetHeight + document.querySelector('.meta').offsetHeight + 24 + 20;
+    stage.style.setProperty('--chrome', h + 'px');
+  }
+  window.addEventListener('resize', measure);
+  window.addEventListener('load', measure);
+
+  show(0);
+  updateUI();
+  measure();
+})();
+</script>
+
+</body></html>
